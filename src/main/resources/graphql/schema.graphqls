@@ -1,0 +1,438 @@
+# =====================================================================
+# Invitation platform - complete GraphQL schema
+# Location: src/main/resources/graphql/schema.graphqls
+# This single file replaces schema.graphqls AND all the split files
+# (common, category, asset, contact, envelope, event, guest, invitation,
+#  message, order, rsvp, template, themeasset, user).
+# =====================================================================
+
+scalar DateTime
+scalar JSON
+
+# ---------------------------------------------------------------------
+# Enums
+# ---------------------------------------------------------------------
+enum Role { USER ADMIN }
+enum TemplateStatus { DRAFT PUBLISHED ARCHIVED }
+enum InvitationStatus { DRAFT SENT }
+enum GuestStatus { PENDING SENT OPENED RESPONDED BOUNCED }
+enum RsvpResponse { YES NO MAYBE }
+enum AuthorType { HOST GUEST }
+enum ThemeAssetType { FONT COLOR_PALETTE BACKGROUND STICKER }
+enum AssetType { IMAGE FILE }
+enum OrderStatus { PENDING PAID FAILED REFUNDED }
+
+# ---------------------------------------------------------------------
+# Result of every mutation (status is the HTTP status text, e.g. "201 CREATED";
+# use statusCode, e.g. 201, in the frontend)
+# ---------------------------------------------------------------------
+type HttpResponse {
+  success: Boolean!
+  message: String!
+  status: String
+  statusCode: Int!
+}
+
+# ---------------------------------------------------------------------
+# Response types (one per entity)
+# ---------------------------------------------------------------------
+type UserResponse {
+  id: ID!
+  email: String!
+  name: String
+  role: Role!
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type CategoryResponse {
+  id: ID!
+  name: String!
+  slug: String!
+  coverImageUrl: String
+  sortOrder: Int
+  parentId: ID
+  children: [CategoryResponse!]!
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type TemplateResponse {
+  id: ID!
+  title: String!
+  slug: String!
+  categoryId: ID!
+  categoryName: String!
+  categorySlug: String!
+  previewUrl: String
+  premium: Boolean!
+  price: Float
+  status: TemplateStatus!
+  designJson: JSON
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type EnvelopeResponse {
+  id: ID!
+  name: String!
+  outerColor: String
+  linerImageUrl: String
+  previewUrl: String
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type ThemeAssetResponse {
+  id: ID!
+  type: ThemeAssetType!
+  name: String!
+  assetUrl: String
+  colors: [String!]!
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type EventResponse {
+  id: ID!
+  hostId: ID!
+  title: String!
+  description: String
+  startsAt: DateTime!
+  endsAt: DateTime
+  timezone: String
+  locationName: String
+  address: String
+  lat: Float
+  lng: Float
+  dressCode: String
+  guestCount: Int!
+  invitationId: ID
+  invitationSlug: String
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type InvitationResponse {
+  id: ID!
+  eventId: ID!
+  templateId: ID
+  envelopeId: ID
+  designJson: JSON
+  renderedImageUrl: String
+  publicSlug: String!
+  status: InvitationStatus!
+  sentAt: DateTime
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type GuestResponse {
+  id: ID!
+  eventId: ID!
+  name: String!
+  email: String
+  phone: String
+  inviteToken: String!
+  plusOnesAllowed: Int!
+  status: GuestStatus!
+  lastEmailedAt: DateTime
+  openedAt: DateTime
+  rsvpResponse: RsvpResponse
+  rsvpPartySize: Int
+  rsvpNote: String
+  respondedAt: DateTime
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type RsvpDetailResponse {
+  id: ID!
+  guestId: ID!
+  guestName: String!
+  eventId: ID!
+  response: RsvpResponse!
+  partySize: Int!
+  note: String
+  respondedAt: DateTime
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type RsvpSummaryResponse {
+  eventId: ID!
+  invited: Int!
+  responded: Int!
+  pending: Int!
+  yes: Int!
+  no: Int!
+  maybe: Int!
+  attendingHeadcount: Int!
+  maybeHeadcount: Int!
+}
+
+type MessageResponse {
+  id: ID!
+  eventId: ID!
+  authorType: AuthorType!
+  guestId: ID
+  guestName: String
+  body: String!
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type ContactResponse {
+  id: ID!
+  ownerId: ID!
+  name: String!
+  email: String!
+  groupName: String
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type AssetResponse {
+  id: ID!
+  ownerId: ID!
+  url: String!
+  contentType: String
+  sizeBytes: Float
+  type: AssetType
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+type OrderResponse {
+  id: ID!
+  userId: ID!
+  templateId: ID
+  templateTitle: String
+  amount: Float!
+  currency: String!
+  provider: String
+  providerReference: String
+  status: OrderStatus!
+  createdAt: DateTime
+  deletedAt: DateTime
+}
+
+# ---------------------------------------------------------------------
+# Public view of an invitation (safe to expose without login)
+# ---------------------------------------------------------------------
+type Envelope {
+  id: ID!
+  name: String!
+  outerColor: String
+  linerImageUrl: String
+  previewUrl: String
+}
+
+type PublicInvitation {
+  title: String!
+  startsAt: DateTime!
+  timezone: String
+  locationName: String
+  address: String
+  dressCode: String
+  designJson: JSON
+  renderedImageUrl: String
+  envelope: Envelope
+}
+
+# ---------------------------------------------------------------------
+# Queries
+# ---------------------------------------------------------------------
+type Query {
+  # public (no login)
+  publicInvitation(slug: String!): PublicInvitation
+  getCategories: [CategoryResponse!]!
+  getCategoryBySlug(slug: String!): CategoryResponse
+  getTemplateBySlug(slug: String!): TemplateResponse
+  getPublishedTemplates(categorySlug: String, premium: Boolean, page: Int = 0, size: Int = 20): [TemplateResponse!]!
+  getEnvelopes: [EnvelopeResponse!]!
+  getThemeAssets(type: ThemeAssetType): [ThemeAssetResponse!]!
+  # guest access with an invite token (no login)
+  getRsvpByInviteToken(inviteToken: String!): RsvpDetailResponse
+  getMessagesByInviteToken(inviteToken: String!): [MessageResponse!]!
+
+  # users (admin: getUsers, getDeletedUsers)
+  getUser(userId: ID!): UserResponse
+  getUsers(role: Role): [UserResponse!]!
+  getDeletedUsers: [UserResponse!]!
+
+  # categories (admin: getCategory, getDeletedCategories)
+  getCategory(categoryId: ID!): CategoryResponse
+  getDeletedCategories: [CategoryResponse!]!
+
+  # templates (admin: all three)
+  getTemplate(templateId: ID!): TemplateResponse
+  getTemplates(status: TemplateStatus): [TemplateResponse!]!
+  getDeletedTemplates: [TemplateResponse!]!
+
+  # envelopes
+  getEnvelope(envelopeId: ID!): EnvelopeResponse
+  getDeletedEnvelopes: [EnvelopeResponse!]!
+
+  # theme assets
+  getThemeAsset(themeAssetId: ID!): ThemeAssetResponse
+  getDeletedThemeAssets: [ThemeAssetResponse!]!
+
+  # events
+  getEvent(eventId: ID!): EventResponse
+  getEventsByHost(hostId: ID!): [EventResponse!]!
+  getDeletedEventsByHost(hostId: ID!): [EventResponse!]!
+
+  # invitations
+  getInvitation(invitationId: ID!): InvitationResponse
+  getInvitationByEvent(eventId: ID!): InvitationResponse
+  getDeletedInvitationByEvent(eventId: ID!): InvitationResponse
+
+  # guests
+  getGuest(guestId: ID!): GuestResponse
+  getGuestsByEvent(eventId: ID!, status: GuestStatus): [GuestResponse!]!
+  getDeletedGuestsByEvent(eventId: ID!): [GuestResponse!]!
+
+  # rsvps
+  getRsvp(rsvpId: ID!): RsvpDetailResponse
+  getRsvpsByEvent(eventId: ID!, response: RsvpResponse): [RsvpDetailResponse!]!
+  getRsvpSummary(eventId: ID!): RsvpSummaryResponse!
+  getDeletedRsvpsByEvent(eventId: ID!): [RsvpDetailResponse!]!
+
+  # messages
+  getMessage(messageId: ID!): MessageResponse
+  getMessagesByEvent(eventId: ID!): [MessageResponse!]!
+  getDeletedMessagesByEvent(eventId: ID!): [MessageResponse!]!
+
+  # contacts
+  getContact(contactId: ID!): ContactResponse
+  getContactsByOwner(ownerId: ID!, groupName: String): [ContactResponse!]!
+  getContactGroups(ownerId: ID!): [String!]!
+  getDeletedContactsByOwner(ownerId: ID!): [ContactResponse!]!
+
+  # assets
+  getAsset(assetId: ID!): AssetResponse
+  getAssets: [AssetResponse!]!
+  getAssetsByOwner(ownerId: ID!): [AssetResponse!]!
+  getDeletedAssetsByOwner(ownerId: ID!): [AssetResponse!]!
+
+  # orders
+  getOrder(orderId: ID!): OrderResponse
+  getOrdersByUser(userId: ID!, status: OrderStatus): [OrderResponse!]!
+  getDeletedOrdersByUser(userId: ID!): [OrderResponse!]!
+  hasPurchasedTemplate(userId: ID!, templateId: ID!): Boolean!
+}
+
+# ---------------------------------------------------------------------
+# Mutations
+# ---------------------------------------------------------------------
+type Mutation {
+  # ----- guest access with an invite token (no login) -----
+  submitRsvp(inviteToken: String!, response: RsvpResponse!, partySize: Int, note: String): HttpResponse!
+  trackInvitationOpened(inviteToken: String!): HttpResponse!
+  addGuestMessage(inviteToken: String!, body: String!): HttpResponse!
+
+  # ----- users -----
+  addUser(name: String, email: String!, password: String!): HttpResponse!
+  updateUser(userId: ID!, name: String, email: String): HttpResponse!
+  changePassword(userId: ID!, currentPassword: String!, newPassword: String!): HttpResponse!
+  updateUserRole(userId: ID!, role: Role!): HttpResponse!
+  deleteUser(userId: ID!): HttpResponse!
+  permanentDeleteUser(userId: ID!): HttpResponse!
+  restoreUser(userId: ID!): HttpResponse!
+
+  # ----- categories -----
+  addCategory(name: String!, slug: String, coverImageUrl: String, sortOrder: Int, parentId: ID): HttpResponse!
+  updateCategory(categoryId: ID!, name: String, slug: String, coverImageUrl: String, sortOrder: Int, parentId: ID): HttpResponse!
+  deleteCategory(categoryId: ID!): HttpResponse!
+  permanentDeleteCategory(categoryId: ID!): HttpResponse!
+  restoreCategory(categoryId: ID!): HttpResponse!
+
+  # ----- templates -----
+  addTemplate(title: String!, slug: String, categoryId: ID!, previewUrl: String, premium: Boolean = false,
+              price: Float, designJson: JSON): HttpResponse!
+  updateTemplate(templateId: ID!, title: String, slug: String, categoryId: ID, previewUrl: String,
+                 premium: Boolean, price: Float, designJson: JSON): HttpResponse!
+  publishTemplate(templateId: ID!): HttpResponse!
+  archiveTemplate(templateId: ID!): HttpResponse!
+  deleteTemplate(templateId: ID!): HttpResponse!
+  permanentDeleteTemplate(templateId: ID!): HttpResponse!
+  restoreTemplate(templateId: ID!): HttpResponse!
+
+  # ----- envelopes -----
+  addEnvelope(name: String!, outerColor: String, linerImageUrl: String, previewUrl: String): HttpResponse!
+  updateEnvelope(envelopeId: ID!, name: String, outerColor: String, linerImageUrl: String, previewUrl: String): HttpResponse!
+  deleteEnvelope(envelopeId: ID!): HttpResponse!
+  permanentDeleteEnvelope(envelopeId: ID!): HttpResponse!
+  restoreEnvelope(envelopeId: ID!): HttpResponse!
+
+  # ----- theme assets -----
+  addThemeAsset(type: ThemeAssetType!, name: String!, assetUrl: String!): HttpResponse!
+  updateThemeAsset(themeAssetId: ID!, type: ThemeAssetType, name: String, assetUrl: String): HttpResponse!
+  deleteThemeAsset(themeAssetId: ID!): HttpResponse!
+  permanentDeleteThemeAsset(themeAssetId: ID!): HttpResponse!
+  restoreThemeAsset(themeAssetId: ID!): HttpResponse!
+
+  # ----- events -----
+  addEvent(hostId: ID!, title: String!, description: String, startsAt: DateTime!, endsAt: DateTime,
+           timezone: String, locationName: String, address: String, lat: Float, lng: Float,
+           dressCode: String): HttpResponse!
+  updateEvent(eventId: ID!, title: String, description: String, startsAt: DateTime, endsAt: DateTime,
+              timezone: String, locationName: String, address: String, lat: Float, lng: Float,
+              dressCode: String): HttpResponse!
+  deleteEvent(eventId: ID!): HttpResponse!
+  permanentDeleteEvent(eventId: ID!): HttpResponse!
+  restoreEvent(eventId: ID!): HttpResponse!
+
+  # ----- invitations -----
+  addInvitation(eventId: ID!, templateId: ID!, envelopeId: ID): HttpResponse!
+  updateInvitation(invitationId: ID!, envelopeId: ID, designJson: JSON, renderedImageUrl: String): HttpResponse!
+  sendInvitation(invitationId: ID!): HttpResponse!
+  regenerateInvitationSlug(invitationId: ID!): HttpResponse!
+  deleteInvitation(invitationId: ID!): HttpResponse!
+  permanentDeleteInvitation(invitationId: ID!): HttpResponse!
+  restoreInvitation(invitationId: ID!): HttpResponse!
+
+  # ----- guests -----
+  addGuest(eventId: ID!, name: String!, email: String, phone: String, plusOnesAllowed: Int = 0): HttpResponse!
+  addGuestsFromContacts(eventId: ID!, contactIds: [ID!]!, plusOnesAllowed: Int = 0): HttpResponse!
+  updateGuest(guestId: ID!, name: String, email: String, phone: String, plusOnesAllowed: Int): HttpResponse!
+  regenerateGuestInviteToken(guestId: ID!): HttpResponse!
+  deleteGuest(guestId: ID!): HttpResponse!
+  permanentDeleteGuest(guestId: ID!): HttpResponse!
+  restoreGuest(guestId: ID!): HttpResponse!
+
+  # ----- rsvps (host side) -----
+  updateRsvp(rsvpId: ID!, response: RsvpResponse, partySize: Int, note: String): HttpResponse!
+  deleteRsvp(rsvpId: ID!): HttpResponse!
+  permanentDeleteRsvp(rsvpId: ID!): HttpResponse!
+  restoreRsvp(rsvpId: ID!): HttpResponse!
+
+  # ----- messages (host side) -----
+  addMessage(eventId: ID!, body: String!): HttpResponse!
+  updateMessage(messageId: ID!, body: String!): HttpResponse!
+  deleteMessage(messageId: ID!): HttpResponse!
+  permanentDeleteMessage(messageId: ID!): HttpResponse!
+  restoreMessage(messageId: ID!): HttpResponse!
+
+  # ----- contacts -----
+  addContact(ownerId: ID!, name: String!, email: String!, groupName: String): HttpResponse!
+  updateContact(contactId: ID!, name: String, email: String, groupName: String): HttpResponse!
+  deleteContact(contactId: ID!): HttpResponse!
+  permanentDeleteContact(contactId: ID!): HttpResponse!
+  restoreContact(contactId: ID!): HttpResponse!
+
+  # ----- assets -----
+  addAsset(ownerId: ID!, url: String!, contentType: String, sizeBytes: Float, type: AssetType = IMAGE): HttpResponse!
+  updateAsset(assetId: ID!, url: String, contentType: String, sizeBytes: Float, type: AssetType): HttpResponse!
+  deleteAsset(assetId: ID!): HttpResponse!
+  permanentDeleteAsset(assetId: ID!): HttpResponse!
+  restoreAsset(assetId: ID!): HttpResponse!
+
+  # ----- orders (updateOrderStatus: admin / payment webhook only) -----
+  addOrder(userId: ID!, templateId: ID!): HttpResponse!
+  updateOrderStatus(orderId: ID!, status: OrderStatus!, providerReference: String): HttpResponse!
+  deleteOrder(orderId: ID!): HttpResponse!
+  permanentDeleteOrder(orderId: ID!): HttpResponse!
+  restoreOrder(orderId: ID!): HttpResponse!
+}
