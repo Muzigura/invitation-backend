@@ -7,10 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface EnvelopeRepository extends JpaRepository<Envelope, Long> {
-
     Optional<Envelope> findByIdAndDeletedAtIsNull(Long id);
-
     List<Envelope> findByDeletedAtIsNullOrderByNameAsc();
-
     List<Envelope> findByDeletedAtIsNotNullOrderByNameAsc();
 }

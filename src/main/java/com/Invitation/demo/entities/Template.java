@@ -7,8 +7,6 @@ import com.Invitation.demo.enums.TemplateStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Map;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 @Data
 @AllArgsConstructor
@@ -49,8 +47,8 @@ public class Template {
     private TemplateStatus status = TemplateStatus.DRAFT;
 
     // layers: text boxes, images, stickers (x, y, w, h, font, color, rotation)
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "design_json", columnDefinition = "jsonb")
+    @Convert(converter = JsonMapConverter.class)
+    @Column(name = "design_json", columnDefinition = "LONGTEXT")
     private Map<String, Object> designJson;
 
     @Column(name = "created_at", updatable = false)

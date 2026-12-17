@@ -1,3 +1,6 @@
 package com.Invitation.demo.enums;
 
-public enum InvitationStatus { DRAFT, SENT }
+public enum InvitationStatus {
+    DRAFT,
+    SENT
+}

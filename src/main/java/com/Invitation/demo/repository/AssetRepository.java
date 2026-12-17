@@ -7,14 +7,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AssetRepository extends JpaRepository<Asset, Long> {
-
-    List<Asset> findByDeletedAtIsNullOrderByCreatedAtDesc();
-
-    List<Asset> findByOwnerIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long ownerId);
-
-    List<Asset> findByOwnerIdAndDeletedAtIsNotNullOrderByCreatedAtDesc(Long ownerId);
-
     Optional<Asset> findByIdAndDeletedAtIsNull(Long id);
-
+    List<Asset> findByDeletedAtIsNullOrderByCreatedAtDesc();
+    List<Asset> findByOwnerIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long ownerId);
+    List<Asset> findByOwnerIdAndDeletedAtIsNotNullOrderByCreatedAtDesc(Long ownerId);
     boolean existsByOwnerId(Long ownerId);
 }

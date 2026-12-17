@@ -12,21 +12,13 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TemplateRepository extends JpaRepository<Template, Long> {
-
     Optional<Template> findByIdAndDeletedAtIsNull(Long id);
-
     Optional<Template> findBySlugAndStatusAndDeletedAtIsNull(String slug, TemplateStatus status);
-
     List<Template> findByDeletedAtIsNullOrderByCreatedAtDesc();
-
     List<Template> findByStatusAndDeletedAtIsNullOrderByCreatedAtDesc(TemplateStatus status);
-
     List<Template> findByDeletedAtIsNotNullOrderByCreatedAtDesc();
-
     boolean existsBySlug(String slug);
-
     boolean existsBySlugAndIdNot(String slug, Long id);
-
     boolean existsByCategoryIdAndDeletedAtIsNull(Long categoryId);
 
     @Query("select t from Template t " +

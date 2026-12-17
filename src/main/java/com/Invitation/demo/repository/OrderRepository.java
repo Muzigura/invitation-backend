@@ -8,16 +8,11 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
-
     Optional<Order> findByIdAndDeletedAtIsNull(Long id);
-
     List<Order> findByUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long userId);
-
     List<Order> findByUserIdAndStatusAndDeletedAtIsNullOrderByCreatedAtDesc(Long userId, OrderStatus status);
-
     List<Order> findByUserIdAndDeletedAtIsNotNullOrderByCreatedAtDesc(Long userId);
-
     boolean existsByUserIdAndTemplateIdAndStatusAndDeletedAtIsNull(Long userId, Long templateId, OrderStatus status);
-
+    boolean existsByTemplateId(Long templateId);
     boolean existsByUserId(Long userId);
 }

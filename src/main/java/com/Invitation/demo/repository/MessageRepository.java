@@ -8,12 +8,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
-
     Optional<Message> findByIdAndDeletedAtIsNull(Long id);
-
     List<Message> findByEventIdAndDeletedAtIsNullOrderByCreatedAtAsc(Long eventId);
-
     List<Message> findByEventIdAndDeletedAtIsNotNullOrderByCreatedAtAsc(Long eventId);
-
     long countByGuestIdAndCreatedAtAfter(Long guestId, LocalDateTime after);
 }

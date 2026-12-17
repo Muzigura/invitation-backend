@@ -8,16 +8,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ThemeAssetRepository extends JpaRepository<ThemeAsset, Long> {
-
     Optional<ThemeAsset> findByIdAndDeletedAtIsNull(Long id);
-
     List<ThemeAsset> findByDeletedAtIsNullOrderByNameAsc();
-
     List<ThemeAsset> findByTypeAndDeletedAtIsNullOrderByNameAsc(ThemeAssetType type);
-
     List<ThemeAsset> findByDeletedAtIsNotNullOrderByNameAsc();
-
     boolean existsByTypeAndNameIgnoreCaseAndDeletedAtIsNull(ThemeAssetType type, String name);
-
     boolean existsByTypeAndNameIgnoreCaseAndIdNotAndDeletedAtIsNull(ThemeAssetType type, String name, Long id);
 }

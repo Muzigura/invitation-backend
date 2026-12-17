@@ -2,7 +2,6 @@
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/config/GraphQlConfig.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/config/SecurityConfig.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/AssetController.java
-/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/CategoryController.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/ContactController.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/EnvelopeController.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/EventController.java
@@ -12,7 +11,7 @@
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/OrderController.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/RsvpController.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/TemplateController.java
-/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/ThemeAssetcontroller.java
+/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/ThemeAssetController.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/controllers/UserController.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/entities/Asset.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/entities/Category.java
@@ -36,7 +35,6 @@
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/enums/RsvpResponse.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/enums/TemplateStatus.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/enums/ThemeAssetType.java
-/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/graphql/CatalogController.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/graphql/PublicInvitationController.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/repository/AssetRepository.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/repository/CategoryRepository.java
@@ -60,7 +58,7 @@
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/requests/InvitationRequest.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/requests/MessageRequest.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/requests/OrderRequest.java
-/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/requests/RspvRequest.java
+/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/requests/RsvpRequest.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/requests/TemplateRequest.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/requests/ThemeAssetRequest.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/requests/UserRequest.java
@@ -73,7 +71,8 @@
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/responses/InvitationResponse.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/responses/MessageResponse.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/responses/OrderResponse.java
-/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/responses/RspvResponse.java
+/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/responses/RsvpDetailResponse.java
+/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/responses/RsvpSummaryResponse.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/responses/TemplateResponse.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/responses/ThemeAssetResponse.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/responses/UserResponse.java
@@ -86,7 +85,9 @@
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/services/InvitationService.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/services/MessageService.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/services/OrderService.java
-/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/services/RspvService.java
+/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/services/RsvpService.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/services/TemplateService.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/services/ThemeAssetService.java
 /Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/services/UserService.java
+/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/utils/HttpResponse.java
+/Users/a/Downloads/inv2/src/main/java/com/Invitation/demo/utils/HttpStatusSerializer.java
