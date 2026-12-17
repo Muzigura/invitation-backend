@@ -6,8 +6,6 @@ import lombok.*;
 import com.Invitation.demo.enums.InvitationStatus;
 import java.time.LocalDateTime;
 import java.util.Map;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 @Data
 @AllArgsConstructor
@@ -36,8 +34,8 @@ public class Invitation {
     private Envelope envelope;
 
     // copy of template.designJson plus the host's edits
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "design_json", columnDefinition = "jsonb")
+    @Convert(converter = JsonMapConverter.class)
+    @Column(name = "design_json", columnDefinition = "LONGTEXT")
     private Map<String, Object> designJson;
 
     // static PNG for emails and link previews
